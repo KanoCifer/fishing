@@ -73,11 +73,13 @@
 // 让开底栏 + 安全区。
 //
 // 底栏自己垫了安全区（padding-bottom: env(safe-area-inset-bottom)），
-// 所以这里让开的是「底栏整条」：行高 + 安全区。
+// 所以这里让开的是「底栏整条」：胶囊高 + 胶囊底下那道空当 + 安全区。
 //
 // ⚠️ env() 不能与长度直接相加 —— SCSS 会把两段接成
 // `100rpxenv(safe-area-inset-bottom)`，整条声明作废，安全区等于没让。
 // 要相加必须套 calc()。
 @mixin fish-tabbar-inset {
-  padding-bottom: calc(#{$fish-tabbar-height} + env(safe-area-inset-bottom));
+  padding-bottom: calc(
+    #{$fish-tabbar-height} + #{$fish-tabbar-gap} + env(safe-area-inset-bottom)
+  );
 }

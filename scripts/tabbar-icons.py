@@ -40,11 +40,15 @@ OUT_DIR = Path(__file__).resolve().parent.parent / "src" / "static" / "tabbar"
 底栏的文字用令牌蓝，图标烤成另一个蓝，同一个选中态就是两个蓝 ——
 令牌是唯一那一份，两边都得跟它走。
 
-未选中这一档取 $fish-muted-60（#666666）：底栏里未选中的图标与文字是同一个档，
+未选中这一档取 $fish-muted（#3f3f45）：底栏里未选中的图标与文字是同一个档，
 图标烤进 PNG、文字写在 index.wxss 里，两边必须同色 ——
 以前图标烤的是 #3c3c43、文字写的是 #666666，同一个状态两种灰。
+
+这一档从 muted-60 提到 muted，是因为底栏改成了一枚白胶囊：
+未选中的图标压在白面上，#666666 读起来是灰的，图形该有的分量读不出来。
+胶囊是白的，图标就该是墨的 —— 两边都在同一张纸上，纸上没有第三个档。
 """
-COLOR_IDLE = (102, 102, 102, 255)  # #666666 = $fish-muted-60
+COLOR_IDLE = (63, 63, 69, 255)  # #3f3f45 = $fish-muted
 COLOR_ACTIVE = (15, 102, 214, 255)  # #0f66d6 = $fish-blue
 
 # 深色两态。
@@ -67,6 +71,8 @@ LIGHT_NAMES = (
     "mine-active",
     "records",
     "records-active",
+    "plus",
+    "plus-active",
 )
 
 

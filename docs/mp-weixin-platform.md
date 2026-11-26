@@ -75,7 +75,7 @@
 - **底栏是自定义的**：`pages.json` 的 `tabBar.custom` 为 `true`，底栏由 `src/custom-tab-bar/` 提供。微信给每个 tab 页各建一个组件实例、实例之间不共享 data —— 选中态的真值放在**模块作用域**，以点击为主、路由反推兜底（见 `index.js` 的注释）。
 - **`src/custom-tab-bar/` 不经 uni-app 编译**：原样拷到小程序代码根目录 → 只能写原生小程序语法（不能写 TS，不能用 `uni.*` 的 API）。
 - **自定义底栏是 fixed 浮层，浮在内容上**：tab 页的可用高度里**不含**底栏（`windowHeight` 也不会替它让出来），页面底部必须自己让开 —— 用 `fish-tabbar-inset` mixin（`calc(底栏行高 + env(safe-area-inset-bottom))`）。
-- **底栏高度是一套数**：WXSS 里 `.tabbar__row` 的行高 = 令牌层 `$fish-tabbar-height`。两处对不上就会「内容被切」或「底下多一截空白」。
+- **底栏高度是一套数**：WXSS 里 `.tabbar__pill` 的高 = 令牌层 `$fish-tabbar-height`，胶囊离底那道空当 = `$fish-tabbar-gap`。两处对不上就会「内容被切」或「底下多一截空白」。
 - **`custom: true` 时 `pages.json` 的 `color` / `selectedColor` / `iconPath` 不参与渲染**，但仍要完整声明（少了会报错）—— 真正的配色在 WXSS 与 PNG 里。
 
 ## 自定义事件不能与原生事件同名

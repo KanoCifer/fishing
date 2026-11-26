@@ -288,7 +288,7 @@ function openBreakdown() {
   position: relative;
   z-index: 1;
 
-  /* 底栏是 fixed 通栏，浮在内容之上 —— 最后一屏要自己让开 */
+  /* 底栏是 fixed 胶囊，浮在内容之上 —— 最后一屏要自己让开 */
   @include fish-tabbar-inset;
 }
 

@@ -20,10 +20,20 @@ var LIST = [
     activeIconDark: '/static/tabbar/spots-active-dark.png',
   },
   {
+    /*
+     * 记一笔。
+     *
+     * 它跟旁边四格长得一样，但走的不是 tab —— 它开的是建档页，
+     * 不是 tab 页。所以它不进选中态：「在哪一格」与「现在能做什么」
+     * 是两件事，一件事只说一遍。
+     */
     key: 'feedback',
     type: 'action',
-    text: '',
+    text: '记一笔',
     icon: '/static/tabbar/plus.png',
+    activeIcon: '/static/tabbar/plus-active.png',
+    iconDark: '/static/tabbar/plus-dark.png',
+    activeIconDark: '/static/tabbar/plus-active-dark.png',
   },
   {
     key: 'records',
@@ -288,7 +298,7 @@ Component({
 
       if (item.type === 'action') {
         /*
-         * 加号键也是导航：连点会开好几个建档页。一并上锁。
+         * 记一笔也是导航：连点会开好几个建档页。一并上锁。
          */
         lockNavigation();
 

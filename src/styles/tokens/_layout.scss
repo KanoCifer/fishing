@@ -2,4 +2,8 @@
 //
 // 数据页、我的页、关于页共用同一套页面骨架（底色、分区、眉标、落款），
 // 骨架的 mixin 在 ../mixins/_layout.scss，这里只放数值。
-$fish-tabbar-height: 100rpx; // 50pt
+// 底栏胶囊的高度。WXSS 里 .tabbar__pill 的高就是它 —— 两处对不上就会「内容被切」。
+$fish-tabbar-height: 112rpx; // 56pt
+
+// 胶囊离屏幕底那道空当。胶囊浮起来才像浮着的，内容也得让开它。
+$fish-tabbar-gap: 12rpx; // 6pt
