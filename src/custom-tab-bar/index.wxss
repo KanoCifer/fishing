@@ -105,9 +105,13 @@
 /*
  * 一格 = 选中卡。
  *
- * 卡片的高度是「胶囊高 − 底部那 12rpx 空当」：顶边与胶囊齐平，
+ * 卡片的高度是「胶囊高 − 底部那 16rpx 空当」：顶边与胶囊齐平，
  * 底边悬在胶囊里。所有五格都是这个盒子，所以图标与文字齐平 ——
  * 选中那一格不是「图标浮起来」，是整格被托起来。
+ *
+ * 圆角是药丸（= $fish-radius-pill）：两端是半圆，不是四个圆角 ——
+ * 圆角矩形的四角收得太快，读起来是「一块方牌」；药丸的两头是圆的，
+ * 读起来是「一枚被托起来的药丸」。
  */
 .tabbar__cell {
   display: flex;
@@ -116,8 +120,9 @@
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
-  height: 100rpx;
-  border-radius: 36rpx;
+  height: 96rpx;
+  /* = $fish-radius-pill */
+  border-radius: 999rpx;
 }
 
 .tabbar__cell--on {
