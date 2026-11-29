@@ -6,6 +6,7 @@
  * 归在一处，是为了让这一屏上的每一句话都能被人单独找到出处。
  */
 
+import { ENV } from '@/config/env';
 import { MY_SPOTS_ENTRY, MY_SPOTS_UNIT } from '@/constants/my-spots';
 import { RECORD_OVERVIEW } from '@/constants/record';
 import { FISHING_SPOT_STATUS_LABELS } from '@/types/fishing';
@@ -13,13 +14,14 @@ import { FISHING_SPOT_STATUS_LABELS } from '@/types/fishing';
 /**
  * 满幅头图。
  *
- * 进代码包，不走 CDN：这一页每个用户每次进来都要看它，
- * 走 CDN 就多一次请求与一次往返，而压缩后它只有十几 KB。
+ * 走 CDN，不进代码包：包里那份实测在真机上取不到（工具里能出，真机上是空白），
+ * 而从 CDN 取是旧版 v1 验通过的那条路 —— 不拿一条没验过的路换包体那点空间。
  *
  * 源图与裁切在 scripts/optimize-assets.py 里 —— 改图回去改那里，别手改产物。
+ * 产物出到 scripts/assets/cdn/，要自己上传到 CDN 基址下。
  */
 export const MINE_HERO = {
-  image: '/static/mine-hero-v2.webp',
+  image: `${ENV.cdnBaseUrl}/mine-hero-v2.webp`,
 } as const;
 
 /**
