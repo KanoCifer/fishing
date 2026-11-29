@@ -24,13 +24,22 @@ export const MY_SPOTS_ENTRY = {
 } as const;
 
 /**
+ * 钓点的单位。
+ *
+ * 单独放一个常量，是因为「条」这个字在两处要用：
+ * 「我的」页数据卡上的数字后面要跟它，「我的钓点」页那一行也要跟它。
+ * 两处各写一个字，下次改口径就漏了一处。
+ */
+export const MY_SPOTS_UNIT = '条';
+
+/**
  * 「我的」页那一行右侧的数量。
  *
  * 数的是**我提交过的**，含还在审核与被驳回的 ——
  * 那一页要回答的是「我手上有几条」，不是「地图上公开着几条」。
  * 公开的那部分只有已过审的，在「我的钓点」页里另有一份清单。
  */
-export const MY_SPOTS_COUNT = (count: number): string => `${count} 条`;
+export const MY_SPOTS_COUNT = (count: number): string => `${count} ${MY_SPOTS_UNIT}`;
 
 /**
  * 还在等审核的条数。

@@ -86,7 +86,7 @@ function onTap() {
   align-items: center;
   box-sizing: border-box;
   width: 100%;
-  min-height: 120rpx;
+  min-height: 96rpx;
   padding: $fish-list-pad-y $fish-list-pad-x;
   margin: 0;
   border: none;
@@ -120,28 +120,29 @@ function onTap() {
 }
 
 /*
- * 内缩的那一道：从文字起点起画（行内边距 40 + 图标 56 + 图标右距 28）。
+ * 内缩的那一道：从文字起点起画（行内边距 40 + 图标 32 + 图标右距 24）。
  */
 .mine-row__divider--inset {
-  left: 124rpx;
+  left: 96rpx;
 }
 
 /*
- * 行首图标 28pt —— 列表图标那一档。
+ * 行首图标 16pt —— 列表图标那一档。
  *
- * 它标的是「这一行是哪一项」，所以要跟 16pt 的行字齐平当一档看；
- * 再小就只是行里的一个杂点。
+ * 它标的是「这一行是哪一项」，不是这一行本身。
+ * 所以它要比行字小一号：图标与文字同大时，读的人先看见图标，
+ * 「这一项叫什么」反而成了第二眼的事。
  */
 .mine-row__icon {
   width: $fish-icon-list;
   height: $fish-icon-list;
   flex-shrink: 0;
-  margin-right: 28rpx;
+  margin-right: 24rpx;
 }
 
 /*
- * 行标题。title 一级：白纸上的行是「去向」，不是说明文字，
- * 字要比正文重一档 —— 它是这一页上唯一还能被当成入口的东西。
+ * 行标题。正文一级：白纸上的行是「去向」，字不必加重 ——
+ * 加重要靠图标之外的东西（位置、箭头），不靠把字变粗。
  */
 .mine-row__label {
   flex: 1;

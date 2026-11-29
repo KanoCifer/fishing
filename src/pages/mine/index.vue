@@ -11,48 +11,77 @@
     <view class="mine__hero" :style="{ height: heroHeight + 'px' }">
       <image class="mine__hero-img" :src="MINE_HERO.image" mode="aspectFill" />
       <view class="mine__hero-scrim" />
-      <view class="mine__fade" />
+      <view class="mine__hero-fade" />
 
       <view class="mine__identity" :style="{ animationDelay: enterDelay(0) }">
-        <UserCard :user="session.user" @choose-avatar="onChooseAvatar" />
+        <UserCard :user="session.user" @choose-avatar="onChooseAvatar" @set-nickname="openProfile" />
       </view>
     </view>
 
     <!--
-      胶囊按钮。骑在头图的下沿上：一半在照片里，一半在页面上 ——
-      它是「从看这一页」到「做一件事」的那一步，骑在两者的交界上才说得通。
+      骑在头图下沿的那一块。
+
+      登录了是三个数：我手上有多少东西。没登录是一颗登录按钮 ——
+      同一个位置，登录前后是同一件事的两面：**这一屏给你的那个入口**。
     -->
-    <view class="mine__cta-wrap" :style="{ animationDelay: enterDelay(1) }">
-      <view class="mine__cta" @tap="onCta">
-        <image v-if="ctaIcon" class="mine__cta-icon" :src="ctaIcon" mode="aspectFit" />
-        <text class="mine__cta-text">{{ ctaLabel }}</text>
+    <view v-if="session.loggedIn" class="mine__stats" :style="{ animationDelay: enterDelay(1) }">
+      <view class="mine__stat mine__stat--tap" @tap="openMySpots">
+        <view class="mine__stat-value">
+          <text class="mine__stat-num">{{ spotsCount }}</text>
+          <text class="mine__stat-unit">{{ stats.spots.unit }}</text>
+        </view>
+        <text class="mine__stat-label">{{ stats.spots.label }}</text>
+      </view>
+
+      <view class="mine__stat">
+        <view class="mine__stat-value">
+          <text class="mine__stat-num">{{ pendingCount }}</text>
+          <text class="mine__stat-unit">{{ stats.pending.unit }}</text>
+        </view>
+        <text class="mine__stat-label">{{ stats.pending.label }}</text>
+      </view>
+
+      <view class="mine__stat mine__stat--tap" @tap="openRecords">
+        <view class="mine__stat-value">
+          <text class="mine__stat-num">{{ tripDays }}</text>
+          <text class="mine__stat-unit">{{ stats.trips.unit }}</text>
+        </view>
+        <text class="mine__stat-label">{{ stats.trips.label }}</text>
       </view>
     </view>
 
-    <view class="mine__cards">
-      <view class="mine__card" :style="{ animationDelay: enterDelay(2) }">
-        <MineRow :icon-src="spotsIcon" :label="spotsEntry.label" chevron @tap="openMySpots" />
-
-        <MineRow inset divider :icon-src="aboutIcon" :label="aboutEntry.label" chevron @tap="openAbout" />
-
-        <MineRow inset divider :icon-src="shareIcon" :label="share.label" chevron open-type="share" />
-      </view>
-
-      <view class="mine__card" :style="{ animationDelay: enterDelay(3) }">
-        <MineRow
-          :icon-src="contactIcon"
-          :label="contact.label"
-          chevron
-          open-type="contact"
-          :session-from="contact.sessionFrom"
-          :send-message-title="contact.messageTitle"
-          :send-message-path="contact.messagePath"
-          :show-message-card="true"
-        />
+    <view v-else class="mine__login-wrap" :style="{ animationDelay: enterDelay(1) }">
+      <view class="mine__login" @tap="onLogin">
+        <text class="mine__login-text">{{ loginLabel }}</text>
       </view>
     </view>
 
-    <view v-if="session.loggedIn" class="mine__logout-wrap" :style="{ animationDelay: enterDelay(4) }">
+    <!--
+      出口。一组白卡，三行。
+
+      「我的钓点」不在这里 —— 它已经是数据卡上的第一格了。
+      同一件事在一屏里说两遍，等于一次都没说。
+    -->
+    <view class="mine__card" :style="{ animationDelay: enterDelay(2) }">
+      <MineRow :icon-src="shareIcon" :label="share.label" chevron open-type="share" />
+
+      <MineRow
+        inset
+        divider
+        :icon-src="contactIcon"
+        :label="contact.label"
+        chevron
+        open-type="contact"
+        :session-from="contact.sessionFrom"
+        :send-message-title="contact.messageTitle"
+        :send-message-path="contact.messagePath"
+        :show-message-card="true"
+      />
+
+      <MineRow inset divider :icon-src="aboutIcon" :label="aboutEntry.label" chevron @tap="openAbout" />
+    </view>
+
+    <view v-if="session.loggedIn" class="mine__logout-wrap" :style="{ animationDelay: enterDelay(3) }">
       <view class="mine__logout" @tap="onLogout">
         <image class="mine__logout-icon" :src="logoutIcon" mode="aspectFit" />
         <text class="mine__logout-text">{{ logout.label }}</text>
@@ -60,7 +89,7 @@
     </view>
 
     <!-- 落款 -->
-    <text class="mine__foot">渔碌 v{{ version }}</text>
+    <text class="mine__foot" :style="{ animationDelay: enterDelay(4) }">渔碌 v{{ version }}</text>
 
     <ProfileSheet
       :open="profileOpen"
@@ -78,8 +107,8 @@
 /**
  * 我的页 —— tabBar 的第四个页签，也是这一页唯一的主语：**你是谁**。
  *
- * 版式：满幅头图压顶 → 身份块（头像 + 昵称 + 账号名）→ 骑在头图下沿的胶囊
- * → 两组白卡（去哪 / 找谁）→ 退出登录 → 落款。
+ * 版式：满幅照片压顶 → 身份（头像 + 大字名字）→ 骑在照片下沿的数据卡
+ * → 一组白卡（出口）→ 退出登录 → 落款。
  *
  * 为什么头图是照片而不是深色面：深色面是「应用在说话」，照片是「此刻」——
  * 这一页讲的是用户自己，底就该是渔碌的那片湖，而不是一块品牌色。
@@ -94,11 +123,11 @@ import UserCard from '@/components/UserCard/UserCard.vue';
 import { useNavMetrics } from '@/composables/useNavMetrics';
 import { useViewport } from '@/composables/useViewport';
 import { APP_INFO, ABOUT_ENTRY, CONTACT, SHARE_APP } from '@/constants/about';
-import { MINE_CTA, MINE_HERO, MINE_LOGOUT } from '@/constants/mine';
+import { MINE_CTA, MINE_HERO, MINE_LOGOUT, MINE_STATS } from '@/constants/mine';
 import { SHARE_CARDS } from '@/constants/share';
-import { MY_SPOTS_ENTRY } from '@/constants/my-spots';
 import { icon } from '@/constants/icons';
 import { loginErrorMessage } from '@/utils/error';
+import { useFishingLogStore } from '@/stores/fishingLog';
 import { useSpotStore } from '@/stores/spots';
 import { useSessionStore } from '@/stores/session';
 import { toErrorMessage } from '@/utils/error';
@@ -110,69 +139,68 @@ import { showToast } from '@/utils/toast';
 const { statusBarHeight } = useNavMetrics();
 
 /**
+ * 头图里照片的高度（rpx，不含状态栏那一段）。
+ *
+ * 整块头图算上状态栏是 896rpx，减去状态栏就是照片本身 ——
+ * 于是照片的宽高比是 750/896 ≈ 0.837，源图在资产脚本里就按这个比例裁的
+ * （见 scripts/optimize-assets.py），页面里再由 aspectFill 收尾，
+ * 构图不会被二次切掉。
+ */
+const HERO_CONTENT_RPX = 800;
+
+/**
  * 头图的高度（px）。
  *
  * 照片从屏幕最顶端铺下来，包含状态栏那一段 —— 状态栏是半透明压在照片上的，
  * 所以它要算进照片区里，不能在照片外面留一条。
  */
-const heroHeight = statusBarHeight + uni.upx2px(520);
+const heroHeight = statusBarHeight + uni.upx2px(HERO_CONTENT_RPX);
 
 /** 可用窗口高度（px）。页面最小高度用它，见 useViewport */
 const { windowHeight } = useViewport();
 
 const session = useSessionStore();
 const spotStore = useSpotStore();
+const logStore = useFishingLogStore();
 
 const aboutEntry = ABOUT_ENTRY;
 const contact = CONTACT;
 const share = SHARE_APP;
 const logout = MINE_LOGOUT;
-
-/** 通往「我的钓点」的那一行 */
-const spotsEntry = MY_SPOTS_ENTRY;
+const stats = MINE_STATS;
 
 /** 落款上的版本号 */
 const version = APP_INFO.version;
 
-const spotsLoaded = ref(false);
+/**
+ * 数据卡上的三个数。
+ *
+ * 钓点那两条数的是**我提交过的** —— 含还在审核与被驳回的，
+ * 它回答的是「我手上有几条」，不是「地图上公开着几条」。
+ * 出钓天数是全历史的量，服务端算好（见 api/record.ts 的 stats）。
+ */
+const spotsCount = computed(() => spotStore.mySpots.length);
+const pendingCount = computed(() => spotStore.mySpots.filter((spot) => spot.status === 'pending').length);
+const tripDays = computed(() => logStore.stats?.checkin_days ?? 0);
 
 /**
  * 行首图标。
  *
  * 一行一个色：蓝色是「去哪儿」，绿色是「这是什么」，两行之间才分得开。
- * 图标本身统一 20pt —— 再大就跟行字抢注意力了。
  */
-const spotsIcon = computed(() => icon('map-pin', 'blue'));
-const aboutIcon = computed(() => icon('fish', 'success'));
 const shareIcon = computed(() => icon('share-2', 'blue'));
 const contactIcon = computed(() => icon('message-square', 'blue'));
+const aboutIcon = computed(() => icon('info', 'blue'));
 
 /** 退出登录那一枚 */
 const logoutIcon = computed(() => icon('log-out', 'destructive'));
 
 /**
- * 胶囊按钮上的字。
+ * 登录按钮上的字。
  *
- * 未登录是「微信登录」；登录了看资料齐不齐 —— 齐了说「编辑资料」，
- * 还缺就直说「完善资料」，别让用户以为已经改完了。
+ * 登录进行中就说「登录中…」—— 不说的话用户会以为没点上，再点一次。
  */
-const ctaLabel = computed(() => {
-  if (!session.loggedIn) {
-    return session.loggingIn ? MINE_CTA.loggingIn : MINE_CTA.login;
-  }
-  const photo = session.user?.photo;
-  const hasAvatar = !!photo && photo !== 'default.png';
-  const hasName = !!session.user?.name?.trim();
-  return hasAvatar && hasName ? MINE_CTA.edit : MINE_CTA.complete;
-});
-
-/**
- * 胶囊上的图标。
- *
- * 只有「改资料」这一件事配了图标（铅笔）；登录是页面上唯一的入口，
- * 不配图标 —— 配了反而像另一个可以点的功能。
- */
-const ctaIcon = computed(() => (session.loggedIn ? icon('pencil', 'blue') : ''));
+const loginLabel = computed(() => (session.loggingIn ? MINE_CTA.loggingIn : MINE_CTA.login));
 
 /** 资料编辑抽屉是否打开 */
 const profileOpen = ref(false);
@@ -180,26 +208,18 @@ const profileOpen = ref(false);
 /** 正在写昵称。用来锁住保存按钮 */
 const savingNickname = ref(false);
 
+/** 去「我的钓点」页 */
+function openMySpots() {
+  uni.navigateTo({ url: '/pages/my-spots/index' });
+}
+
 /**
- * 胶囊按钮。未登录去登录，已登录去改资料。
+ * 去「记录」页。
  *
- * 这一层只发意图，不自己干活：登录要走接口，头像要上传，
- * 那些是页面与接口层的事。
+ * 那是 tab 页，所以走 switchTab 而不是 navigateTo。
  */
-function onCta() {
-  if (session.loggedIn) {
-    openProfile();
-    return;
-  }
-  onLogin();
-}
-
-function openProfile() {
-  profileOpen.value = true;
-}
-
-function closeProfile() {
-  profileOpen.value = false;
+function openRecords() {
+  uni.switchTab({ url: '/pages/records/index' });
 }
 
 /**
@@ -211,26 +231,23 @@ function openAbout() {
   uni.navigateTo({ url: '/pages/about/index' });
 }
 
-/**
- * 去「我的钓点」页。
- *
- * 那一页要登录才看得到东西（数据全在服务端），所以点进去时若还没登录，
- * 那一页自己会问 —— 这里不拦，拦了就成了「先登录才能看我的钓点」
- * 的死胡同式提示，绕一步反而更清楚。
- */
-function openMySpots() {
-  uni.navigateTo({ url: '/pages/my-spots/index' });
+/** 打开资料抽屉 */
+function openProfile() {
+  profileOpen.value = true;
+}
+
+function closeProfile() {
+  profileOpen.value = false;
 }
 
 /**
- * 拉我提交的钓点。
+ * 拉我提交的钓点与出钓统计。
  *
- * 这一页要的只是一个数量，所以取不到就当没有 ——
+ * 这一页要的只是几个数，所以取不到就当没有 ——
  * 不必为一个附属信息弹一个 toast 把用户打断。
  */
-async function loadMySpots(): Promise<void> {
-  await spotStore.fetchMySpots();
-  spotsLoaded.value = true;
+async function loadMyData(): Promise<void> {
+  await Promise.all([spotStore.fetchMySpots(), logStore.fetchStats()]);
 }
 
 /**
@@ -264,7 +281,7 @@ onLoad(() => {
 });
 
 /**
- * 进页面先恢复会话，再取我提交的钓点。
+ * 进页面先恢复会话，再取我的数据。
  *
  * 小程序冷启动时内存里没有用户，但 Storage 里还留着上一轮的 token。
  * 不恢复的话，用户看到的是「未登录」，而实际上他上一轮登录过 ——
@@ -272,17 +289,19 @@ onLoad(() => {
  *
  * 恢复失败（token 过期且刷新也失败）就退回未登录，不留一枚必然失败的 token。
  *
- * 取钓点要等会话恢复完：token 是异步读进内存的，没读进来就发请求必然 401。
+ * 取数要等会话恢复完：token 是异步读进内存的，没读进来就发请求必然 401。
  */
 onPageShow(async () => {
   await session.restore();
 
   if (!session.loggedIn) {
-    spotsLoaded.value = false;
+    // 上一个账号的数：留着的话，登出之后这一页还会显示着别人的条数
+    spotStore.clearMySpots();
+    logStore.clear();
     return;
   }
 
-  await loadMySpots();
+  await loadMyData();
 });
 
 /**
@@ -291,10 +310,12 @@ onPageShow(async () => {
  * 服务端在这次登录里自动建号，前端不需要先注册，所以这里没有「注册」分支。
  */
 async function onLogin() {
+  if (session.loggingIn) return;
+
   try {
     await session.login();
     showToast('登录成功', { icon: 'success' });
-    await loadMySpots();
+    await loadMyData();
   } catch (err) {
     showToast(loginErrorMessage(err));
   }
@@ -354,10 +375,10 @@ function onLogout() {
     success: async (res) => {
       if (!res.confirm) return;
       await session.logout();
-      // 钓点是上一个账号的数据：留着的话，登出之后这一页
-      // 还会显示着别人的条数。
+      // 钓点与统计是上一个账号的数据：留着的话，登出之后这一页
+      // 还会显示着别人的数字。
       spotStore.clearMySpots();
-      spotsLoaded.value = false;
+      logStore.clear();
       showToast('已退出登录');
     },
   });
@@ -413,7 +434,7 @@ function onLogout() {
  * 头图上的两道压暗。
  *
  * 上面一道给状态栏：白字压在湖面的高光上读不出来。
- * 下面一道给身份块与胶囊：名字是白字，压在亮水面上是读不出来的。
+ * 下面一道给身份块：名字是白字，压在亮水面上是读不出来的。
  * 不是给照片加滤镜，是给这两段文字保证一个下限对比度。
  */
 .mine__hero-scrim {
@@ -425,92 +446,156 @@ function onLogout() {
   /* color-allow: 压在头图照片上的压暗层 */
   background-image:
     linear-gradient(180deg, rgba(9, 24, 40, 0.5) 0%, rgba(9, 24, 40, 0) 26%),
-    linear-gradient(0deg, rgba(9, 24, 40, 0.58) 0%, rgba(9, 24, 40, 0) 46%);
+    linear-gradient(0deg, rgba(9, 24, 40, 0.72) 0%, rgba(9, 24, 40, 0) 52%);
 }
 
-.mine__fade {
+/*
+ * 照片的底缘淡进页面底色。
+ *
+ * 它在照片**里面**：淡出要是压在下面那张卡上，卡就跟页面底色化在一处了。
+ * 这一层是照片与页面之间的那道接缝。
+ */
+.mine__hero-fade {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  height: 90rpx;
+  height: 180rpx;
   background-image: linear-gradient(0deg, $fish-page-base 0%, $fish-page-base-fade 100%);
 }
+
 /*
- * 身份块。贴在头图区左下，避开右侧的钓鱼人。
+ * 身份块。贴在头图区左下，避开右边的山脊。
  *
- * 下边距 120rpx 是给胶囊让出来的位置 —— 胶囊骑在头图的下沿，
+ * 下边距 208rpx 是给数据卡让出来的位置 —— 数据卡骑在头图的下沿，
  * 身份块不能跟它撞在一起。
  */
 .mine__identity {
   position: absolute;
   right: 40rpx;
-  bottom: 120rpx;
+  bottom: 208rpx;
   left: 40rpx;
   @include fish-enter;
 }
 
 /*
- * 胶囊的容器。
+ * 数据卡。骑在头图的下沿上：一半在照片里，一半在页面上。
  *
- * 上边距 -44rpx 是胶囊高度的一半：胶囊正好骑在头图的下沿上，
- * 一半在照片里，一半在页面上。
+ * 它是「从看这一页」到「看我有多少东西」的那一步，
+ * 骑在两者的交界上才说得通。
  */
-.mine__cta-wrap {
+.mine__stats {
+  position: relative;
+  z-index: 2;
   display: flex;
-  justify-content: center;
-  margin-top: -44rpx;
+  margin: -80rpx 32rpx 0;
+  padding: 28rpx 8rpx;
+  border-radius: $fish-radius-card;
+  background-color: $fish-card-face;
+  box-shadow: $smooth-shadow-md;
   @include fish-enter;
 }
 
 /*
- * 胶囊本体。实心白块。
+ * 一格。
  *
- * 头图上唯一的高对比实心面 —— 照片那一头全是中间调，
- * 白块在这儿是唯一能一眼看清的东西，所以它不能是半透明的。
+ * 分隔线画在后两格的左边框上，不画独立的一条线 ——
+ * 线要跟格子等高才分得清是「三格」，不是「三段文字」。
  */
-.mine__cta {
-  @include fish-button-content;
+.mine__stat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.mine__stat + .mine__stat {
+  border-left: 1rpx solid $fish-border-40;
+}
+
+/*
+ * 只有能点的那两格才有按下反馈。
+ *
+ * 中间那格是事实（还有几条在等审核），不是入口 —— 它也暗一下，
+ * 用户会以为点它有反应。
+ */
+.mine__stat--tap {
+  @include fish-press-dim;
+}
+
+/* 数字与单位并排。单位是注脚 */
+.mine__stat-value {
+  display: flex;
+  align-items: baseline;
+}
+
+/*
+ * 数字。标题一档 + 加粗：数字要靠更重的字重才立得住
+ * （与记录页总览条那一套是同一个决定）。
+ */
+.mine__stat-num {
+  color: $fish-ink;
+  @include fish-type(title);
+
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mine__stat-unit {
+  margin-left: 4rpx;
+  color: $fish-muted-60;
+  @include fish-type(caption);
+}
+
+.mine__stat-label {
+  margin-top: 2rpx;
+  color: $fish-muted-60;
+  @include fish-type(caption);
+}
+
+/*
+ * 登录按钮。占的是数据卡那个位置。
+ *
+ * 实心白块：照片那一头全是中间调，白块在这儿是唯一能一眼看清的东西，
+ * 所以它不能是半透明的。
+ */
+.mine__login-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  padding: 0 32rpx;
+  margin-top: -80rpx;
+  @include fish-enter;
+}
+
+.mine__login {
+  display: flex;
+  flex: 1;
+  align-items: center;
   justify-content: center;
   height: $fish-btn-height;
-  padding: 0 $fish-btn-pad-x;
   border-radius: $fish-radius-pill;
   background-color: $fish-card-face;
   box-shadow: $smooth-shadow-md;
   @include fish-press(0.97);
 }
 
-/* 图标 24pt，紧贴文字那一层 —— 两者之间不留缝 */
-.mine__cta-icon {
-  width: $fish-icon-nav;
-  height: $fish-icon-nav;
-}
-
-/* 文字自己裹一层 4pt 的留白 */
-.mine__cta-text {
-  @include fish-button-label;
+.mine__login-text {
   color: $fish-ink;
   @include fish-type(body);
 
   font-weight: 500;
 }
 
-/* 两组白卡。上下留白 40rpx —— 卡与卡之间 24rpx，段与段之间才分得出段 */
-.mine__cards {
-  margin-top: 40rpx;
-}
-
+/* 出口。一组白卡 */
 .mine__card {
-  margin: 0 32rpx;
+  margin: $fish-space-section 32rpx 0;
   border-radius: $fish-radius-card;
   background-color: $fish-card-face;
   overflow: hidden;
   box-shadow: $smooth-shadow-sm;
   @include fish-enter;
-}
-
-.mine__card + .mine__card {
-  margin-top: 24rpx;
 }
 
 /*
@@ -527,30 +612,32 @@ mine-row {
 /*
  * 退出登录。
  *
- * 一颗淡红底的胶囊：破坏性操作是这一页最后一句，
+ * 一颗淡红底的药丸：破坏性操作是这一页最后一句，
  * 读到它的时候不需要再找左边。
  */
 .mine__logout-wrap {
   display: flex;
-  justify-content: center;
-  margin-top: 56rpx;
+  margin-top: $fish-space-section;
   @include fish-enter;
 }
 
 .mine__logout {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
   height: 96rpx;
-  padding: 0 56rpx;
+  margin: 0 32rpx;
   border-radius: $fish-radius-pill;
   background-color: $fish-destructive-tint;
   @include fish-press-dim;
 }
 
+/* 图标 16pt —— 按钮里的图标那一档 */
 .mine__logout-icon {
-  width: 34rpx;
-  height: 34rpx;
+  width: $fish-icon-btn;
+  height: $fish-icon-btn;
+  flex-shrink: 0;
   margin-right: 14rpx;
 }
 

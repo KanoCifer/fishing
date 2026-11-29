@@ -1,5 +1,9 @@
 <template>
   <view class="identity">
+    <!--
+      头像。已登录时它就是「换头像」的入口 —— 微信只对带
+      open-type="chooseAvatar" 的原生按钮开放头像选择器，没有等价的 JS 接口。
+    -->
     <button
       v-if="loggedIn"
       class="identity__avatar-btn"
@@ -22,7 +26,15 @@
     </view>
 
     <view class="identity__text">
-      <text class="identity__name" :class="{ 'identity__name--empty': !hasName }">{{ displayName }}</text>
+      <!--
+        还没有昵称时，名字这一行本身就是入口。
+        没有名字可显示，就别摆一个占位词 —— 那一行写「点这里设置昵称」，
+        说清缺的是什么，也说清点它会发生什么。
+      -->
+      <text class="identity__name" :class="{ 'identity__name--action': canSetNickname }" @tap="onNameTap">{{
+        displayName
+      }}</text>
+
       <text class="identity__handle">{{ handleText }}</text>
     </view>
   </view>
@@ -32,8 +44,9 @@
 /**
  * UserCard —— 压在头图上的身份块。
  *
- * 这一块只回答「这是谁」：头像、昵称、账号名。能不能改、能不能登录，
- * 由页面上的那颗胶囊按钮说 —— 一件事只说一遍（见 docs/design-system.md）。
+ * 这一块只回答「这是谁」：头像、昵称、账号名。
+ * 能不能改资料不由它说 —— 头像上的相机角标就是那一处提示，
+ * 一件事只说一遍（见 docs/design-system.md）。
  */
 import { computed } from 'vue';
 
@@ -49,10 +62,15 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** 选了新头像。参数是 chooseAvatar 给的临时路径（1–5 分钟有效） */
   chooseAvatar: [tempPath: string];
+  /** 要去设置昵称 */
+  setNickname: [];
 }>();
 
 const loggedIn = computed(() => props.user !== null);
 const hasName = computed(() => !!props.user?.name?.trim());
+
+/** 没有昵称、且已经登录 —— 这一行是入口而不是名字 */
+const canSetNickname = computed(() => loggedIn.value && !hasName.value);
 
 /**
  * 头像地址。服务端回的 photo 是相对路径，要拼上媒体根地址才是能加载的 URL。
@@ -65,12 +83,16 @@ const avatarSrc = computed(() => {
 });
 
 /**
- * 显示名。昵称是空的账号显示「未设置昵称」而不是把空白留着 ——
- * 空白读起来像没加载出来，一句明说反而是在提示「这里缺东西」。
+ * 显示名。
+ *
+ * 未登录说「未登录」；登录了还没昵称，这一行让位给「点这里设置昵称」——
+ * 摆一个「未设置昵称」的占位词，等于把「缺什么」说给用户听，
+ * 却不告诉他怎么办。
  */
 const displayName = computed(() => {
   if (!props.user) return '未登录';
-  return hasName.value ? (props.user?.name ?? '') : '未设置昵称';
+  if (!hasName.value) return '点这里设置昵称';
+  return props.user?.name ?? '';
 });
 
 /**
@@ -78,12 +100,21 @@ const displayName = computed(() => {
  * 账号标识，不是微信昵称）；未登录时给一句「登录能换来什么」。
  */
 const handleText = computed(() => {
-  if (!props.user) return '登录后同步你的钓点与反馈';
+  if (!props.user) return '登录后同步你的钓点与记录';
   return props.user?.username ?? '';
 });
 
 const userGlyph = computed(() => icon('user', 'onAccent'));
 const cameraIcon = computed(() => icon('camera', 'onAccent'));
+
+/**
+ * 点了名字那一行。只有「还没有昵称」时它才是入口 ——
+ * 有昵称的时候那一行是纯粹的名字，点它什么也不会发生。
+ */
+function onNameTap() {
+  if (!canSetNickname.value) return;
+  emit('setNickname');
+}
 
 /**
  * 选到了新头像。
@@ -105,7 +136,7 @@ function onChooseAvatar(e: { detail?: { avatarUrl?: string } }) {
  * 身份块。一行：头像在左，字在右。
  *
  * 为什么不做成上下（头像压中间）：这一页的头图是**湖面**，
- * 主体在右半边（钓鱼人）。身份在左上下半屏，正好跟主体错开 ——
+ * 画面主体在右半边（远山脊）。身份在左下半屏，正好跟主体错开 ——
  * 两样东西各占一边，画面才不是一团。
  */
 .identity {
@@ -114,7 +145,7 @@ function onChooseAvatar(e: { detail?: { avatarUrl?: string } }) {
 }
 
 /*
- * 头像。88pt + 白环。
+ * 头像。56pt + 白环。
  *
  * 白环把头像从照片上切出来：照片本身有亮部（天光）也有暗部（山影），
  * 没有环，头像的下沿会化进湖面。
@@ -125,10 +156,10 @@ function onChooseAvatar(e: { detail?: { avatarUrl?: string } }) {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 176rpx;
-  height: 176rpx;
+  width: 112rpx;
+  height: 112rpx;
   box-sizing: border-box;
-  border: 6rpx solid rgba(255, 255, 255, 0.92);
+  border: 4rpx solid rgba(255, 255, 255, 0.92);
   border-radius: 50%;
   background-color: rgba(9, 24, 40, 0.28);
   box-shadow: 0 12rpx 32rpx rgba(9, 24, 40, 0.28);
@@ -140,8 +171,8 @@ function onChooseAvatar(e: { detail?: { avatarUrl?: string } }) {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 176rpx;
-  height: 176rpx;
+  width: 112rpx;
+  height: 112rpx;
   margin: 0;
   padding: 0;
   border: none;
@@ -159,16 +190,16 @@ function onChooseAvatar(e: { detail?: { avatarUrl?: string } }) {
 
 /* 真头像 */
 .identity__photo {
-  width: 164rpx;
-  height: 164rpx;
+  width: 104rpx;
+  height: 104rpx;
   border-radius: 50%;
 }
 
 /* 占位人形。图标本身烤成白色（icons.ts 的 user__onAccent）——
    不用 CSS 反色：filter 的支持度不保证，掉一次这个占位人形就压在照片上看不见 */
 .identity__glyph {
-  width: 92rpx;
-  height: 92rpx;
+  width: 64rpx;
+  height: 64rpx;
   opacity: 0.92;
 }
 
@@ -178,42 +209,55 @@ function onChooseAvatar(e: { detail?: { avatarUrl?: string } }) {
  */
 .identity__badge {
   position: absolute;
-  right: -10rpx;
-  bottom: -10rpx;
+  right: -8rpx;
+  bottom: -8rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60rpx;
-  height: 60rpx;
+  width: 48rpx;
+  height: 48rpx;
   border: 4rpx solid rgba(9, 24, 40, 0.35);
   border-radius: 50%;
   background-color: $fish-accent;
 }
 
+/* 角标里那枚相机。16pt —— 徽标图标那一档 */
 .identity__badge-icon {
-  width: 34rpx;
-  height: 34rpx;
+  width: $fish-icon-badge;
+  height: $fish-icon-badge;
 }
 
-/* 名字。title 一级：这一屏里它是最大的字 */
 .identity__text {
   flex: 1;
   min-width: 0;
-  margin-left: 28rpx;
+  margin-left: 24rpx;
 }
 
+/*
+ * 名字。display 一档：这一屏里它是最大的字 ——
+ * 头图那一版的主题就是「身份是大字压在照片上」。
+ *
+ * 字重压到 500：display 那一档默认 700，那是给数字用的（数字要靠更重的
+ * 字重才立得住）。名字是文字，用 700 就越了「字重只有 400/500」这条。
+ */
 .identity__name {
   display: block;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: $fish-on-dark;
-  @include fish-type(title, 500);
+  @include fish-type(display, 500);
+
+  text-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.28);
 }
 
-/* 还没有昵称时压成半透明白：那不是「名字」，是「这里缺一个名字」 */
-.identity__name--empty {
-  color: rgba(255, 255, 255, 0.72);
+/*
+ * 还没有昵称时这一行是入口，不是名字。
+ * 下划线说清它是能点的 —— 一行字压在照片上，不点一下看不出它是入口。
+ */
+.identity__name--action {
+  text-decoration: underline;
+  text-underline-offset: 8rpx;
 }
 
 /* 账号名 */
