@@ -14,6 +14,7 @@
 ## WXSS 的值
 
 - **`env()` 不能与长度直接相加**：SCSS 会把它当字符串接起来 —— `160rpx + env(safe-area-inset-bottom)` 编译成 `160rpxenv(safe-area-inset-bottom)`，整条声明无效。不报错、只是不生效 → 要相加就套 `calc()`。
+- **行内 style 里的 `rpx` 不认**：rpx 是**编译期**换算的 —— WXSS 里的 rpx 由小程序编译器按屏宽折成 px；行内 style 是运行时拼出来的字符串，浏览器不认这个单位，那一条声明被整个丢掉。不报错，只是元素成了 0 尺寸（雨丝、星、云会一个都不出现）。行内的尺寸一律先过 `uni.upx2px()`（见 `src/components/WeatherSky/WeatherSky.vue` 的 `px()`）。
 
 ## 夜间模式
 
@@ -95,6 +96,7 @@
 - `uni.createAnimation` 是旧 API：`timingFunction` 不支持 cubic-bezier；`export()` 每次清空队列。运行时关键帧用 `this.animate`。
 - CSS 动画在视图层本地跑、运行时代价为零；canvas 每帧跨线开销。自查：不动 `left`/`top`/`width`/`height`。
 - 例外：**底部浮层高度动画不能用 transform 代替**；**`animation-fill-mode` 用 `both`**；**展开收起可用 `grid-template-rows: 0fr → 1fr`**。
+- **窗口失焦时动画的时钟会停**：开发者工具的窗口切到后台、页面被切走，渲染器都会冻结 CSS 动画（后台标签页的老规矩）。停摆时元素停在动画的第一帧 —— 所以**起点不能放在画面外**：雨丝若从图层上方起步，窗口一失焦它就永远停在画面外，一片天看着什么也没有。粒子一律从图层之内起步，动画停摆时也还是那个样子。
 
 ## WXS：目前用不上
 

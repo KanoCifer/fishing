@@ -71,6 +71,14 @@ $fish-dur-sky-snow: 6s;
 $fish-distance-snow: 30rpx; // 横向飘移
 $fish-distance-snow-fall: 800rpx; // 落下的距离
 
+// 页面那层天（天气页头图）：云横过、星闪、尘飘
+$fish-dur-sky-cloud: 52s;
+$fish-dur-sky-twinkle: 5s;
+$fish-dur-sky-dust: 30s;
+
+// 雨丝落下的距离。页面那层比卡片高，得多落一段才够
+$fish-distance-sky-fall: 900rpx;
+
 // 图标待机：太阳自转、云浮动
 $fish-dur-icon-spin: 30s;
 $fish-dur-icon-float: 4s;

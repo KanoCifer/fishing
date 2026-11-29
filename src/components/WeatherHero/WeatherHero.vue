@@ -10,94 +10,104 @@
     图标与 canvas 色板才知道自己压在照片上。
   -->
   <view class="hero on-photo" :style="{ paddingTop: statusBarHeight + 'px' }">
-    <!-- 地点行。整行可点：点开选点地图，换个地方看 -->
-    <view class="hero__place" @tap="onPickPlace">
-      <image class="hero__place-pin" :src="pinIcon" mode="widthFix" />
-      <text class="hero__place-name">{{ placeName }}</text>
-      <image class="hero__place-chevron" :src="chevronDownIcon" mode="widthFix" />
-    </view>
-
-    <!-- 现象：上游给的原文 -->
-    <text v-if="cond" class="hero__cond">{{ cond }}</text>
-
-    <!-- 大温度。这一屏的主角数字 -->
-    <view v-if="temp !== null" class="hero__temp-row">
-      <text class="hero__temp">{{ temp }}</text>
-      <text class="hero__temp-deg">°</text>
-    </view>
-
-    <!-- 体感 · 最高 · 最低。缺哪一项就不写哪一项 -->
-    <view v-if="hiloItems.length" class="hero__hilo">
-      <template v-for="(item, i) in hiloItems" :key="item.label">
-        <text v-if="i > 0" class="hero__hilo-sep">·</text>
-        <text class="hero__hilo-item">{{ item.label }}</text>
-      </template>
-    </view>
-
     <!--
+      这一片天：太阳、月亮、云、星、雨、雪、尘。
+
+      它压在读数底下、压在整页天色之上 —— 头图说的是「此刻这片天」，
+      天上正在发生什么就是天的一部分，不是贴在页面上的装饰。
+    -->
+    <WeatherSky />
+
+    <view class="hero__content">
+      <!-- 地点行。整行可点：点开选点地图，换个地方看 -->
+      <view class="hero__place" @tap="onPickPlace">
+        <image class="hero__place-pin" :src="pinIcon" mode="widthFix" />
+        <text class="hero__place-name">{{ placeName }}</text>
+        <image class="hero__place-chevron" :src="chevronDownIcon" mode="widthFix" />
+      </view>
+
+      <!-- 现象：上游给的原文 -->
+      <text v-if="cond" class="hero__cond">{{ cond }}</text>
+
+      <!-- 大温度。这一屏的主角数字 -->
+      <view v-if="temp !== null" class="hero__temp-row">
+        <text class="hero__temp">{{ temp }}</text>
+        <text class="hero__temp-deg">°</text>
+      </view>
+
+      <!-- 体感 · 最高 · 最低。缺哪一项就不写哪一项 -->
+      <view v-if="hiloItems.length" class="hero__hilo">
+        <template v-for="(item, i) in hiloItems" :key="item.label">
+          <text v-if="i > 0" class="hero__hilo-sep">·</text>
+          <text class="hero__hilo-item">{{ item.label }}</text>
+        </template>
+      </view>
+
+      <!--
       鱼口概率。
 
       卡里只有接口给得出的东西：分数、等级、九项子特征里的主导几项。
       解读句与最佳窗口都没写 —— 接口没有这两个字段，凭空补一句就是编。
     -->
-    <view class="hero__card">
-      <view class="hero__card-head">
-        <text class="hero__card-title">今日鱼口概率</text>
+      <view class="hero__card">
+        <view class="hero__card-head">
+          <text class="hero__card-title">今日鱼口概率</text>
 
-        <!-- 构成详情的入口。点开是浮层，里头是完整的九项 -->
-        <view class="hero__card-link" @tap="emit('breakdown')">
-          <text class="hero__card-link-text">构成</text>
-          <image class="hero__card-link-chevron" :src="chevronRightIcon" mode="widthFix" />
+          <!-- 构成详情的入口。点开是浮层，里头是完整的九项 -->
+          <view class="hero__card-link" @tap="emit('breakdown')">
+            <text class="hero__card-link-text">构成</text>
+            <image class="hero__card-link-chevron" :src="chevronRightIcon" mode="widthFix" />
+          </view>
         </view>
-      </view>
 
-      <view class="hero__card-body">
-        <ProgressRing
-          :value="displayScore"
-          :max="100"
-          :size="HERO_RING_SIZE"
-          :stroke="HERO_RING_STROKE"
-          :fill-color="ringFill"
-        >
-          <view class="hero__ring">
-            <text class="hero__ring-num">{{ displayScore }}</text>
-            <text class="hero__ring-unit">分</text>
-          </view>
-        </ProgressRing>
+        <view class="hero__card-body">
+          <ProgressRing
+            :value="displayScore"
+            :max="100"
+            :size="HERO_RING_SIZE"
+            :stroke="HERO_RING_STROKE"
+            :fill-color="ringFill"
+          >
+            <view class="hero__ring">
+              <text class="hero__ring-num">{{ displayScore }}</text>
+              <text class="hero__ring-unit">分</text>
+            </view>
+          </ProgressRing>
 
-        <view class="hero__card-meta">
-          <!-- 等级：分数是几档，环与这一个词是同一个颜色 -->
-          <view class="hero__level">
-            <view class="hero__level-dot" :class="`hero__level-dot--${tone}`" />
-            <text class="hero__level-text" :class="`hero__level-text--${tone}`">{{ levelText }}</text>
-          </view>
+          <view class="hero__card-meta">
+            <!-- 等级：分数是几档，环与这一个词是同一个颜色 -->
+            <view class="hero__level">
+              <view class="hero__level-dot" :class="`hero__level-dot--${tone}`" />
+              <text class="hero__level-text" :class="`hero__level-text--${tone}`">{{ levelText }}</text>
+            </view>
 
-          <!-- 构成条：主导的三项。完整的九项在浮层里 -->
-          <view v-if="bars.length" class="hero__bars">
-            <view v-for="bar in bars" :key="bar.key" class="hero__bar">
-              <text class="hero__bar-label">{{ bar.label }}</text>
-              <view class="hero__bar-track">
-                <view
-                  class="hero__bar-fill"
-                  :class="{ 'hero__bar-fill--top': bar.top }"
-                  :style="{ width: bar.percent + '%' }"
-                />
+            <!-- 构成条：主导的三项。完整的九项在浮层里 -->
+            <view v-if="bars.length" class="hero__bars">
+              <view v-for="bar in bars" :key="bar.key" class="hero__bar">
+                <text class="hero__bar-label">{{ bar.label }}</text>
+                <view class="hero__bar-track">
+                  <view
+                    class="hero__bar-fill"
+                    :class="{ 'hero__bar-fill--top': bar.top }"
+                    :style="{ width: bar.percent + '%' }"
+                  />
+                </view>
               </view>
             </view>
           </view>
         </view>
-      </view>
 
-      <!--
+        <!--
         渔碌建议。
 
         它是这一屏唯一能点开的「去看看」，所以跟着结论走 —— 结论在卡里，
         入口就该在卡里，而不是飘在顶行上跟读数抢位置。
       -->
-      <view class="hero__advice" @tap="emit('analysis')">
-        <image class="hero__advice-icon" :src="sparklesIcon" mode="widthFix" />
-        <text class="hero__advice-text">渔碌建议</text>
-        <image class="hero__advice-chevron" :src="chevronRightIcon" mode="widthFix" />
+        <view class="hero__advice" @tap="emit('analysis')">
+          <image class="hero__advice-icon" :src="sparklesIcon" mode="widthFix" />
+          <text class="hero__advice-text">渔碌建议</text>
+          <image class="hero__advice-chevron" :src="chevronRightIcon" mode="widthFix" />
+        </view>
       </view>
     </view>
   </view>
@@ -113,6 +123,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import ProgressRing from '@/components/ProgressRing/ProgressRing.vue';
+import WeatherSky from '@/components/WeatherSky/WeatherSky.vue';
 import { useNavMetrics } from '@/composables/useNavMetrics';
 import { useSurface } from '@/composables/useSurface';
 import { PLACE_NAME_FALLBACK } from '@/constants/copy';
@@ -338,6 +349,21 @@ const sparklesIcon = computed(() => icon('sparkles', 'onPhoto'));
 .hero {
   position: relative;
   padding: 0 40rpx 56rpx;
+}
+
+/*
+ * 头图的内容提一层。
+ *
+ * 天色层（WeatherSky）要压在读数底下、压在整页天色之上 —— 两头都得占一个
+ * 层级，内容这一头就得跟着提起来。
+ *
+ * 这一层**不能挂 opacity 动画**：那会让它成为 backdrop root，卡片那层玻璃
+ * 就只能采样它内部的背景（是空的）—— 底断了糊的就是一片空。理由同
+ * pages/data 里把卡片入场动画整个去掉那一条。
+ */
+.hero__content {
+  position: relative;
+  z-index: 1;
 }
 
 /* ── 地点行 ────────────────────────────────────────────────────────────── */

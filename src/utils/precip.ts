@@ -15,6 +15,9 @@ import type { Tone } from '@/types/view';
 
 import { toFiniteNumber } from './number';
 
+/** 雨强档位。不含「无降水」那一档 —— 那不是一个阈值 */
+export type RainLevelKey = Exclude<PrecipLevel, 'none'>;
+
 /**
  * 雨强分档 —— 1 小时雨强（mm/h）的唯一一份阈值表。
  *
@@ -46,15 +49,32 @@ const RAIN_LEVELS: ReadonlyArray<{
  * 0 与负数不算雨，给 null —— 调用方自己决定「无降水」怎么写。
  */
 export function rainLevelOf(intensity: number): { label: string; tone: Tone } | null {
+  const key = rainLevelKeyOf(intensity);
+  if (!key) return null;
+
+  const level = RAIN_LEVELS.find((item) => item.key === key);
+  if (!level) return null;
+
+  return { label: level.label, tone: level.tone };
+}
+
+/**
+ * 雨强落在哪一档 —— 只要档位，不要文案。
+ *
+ * 阈值与 rainLevelOf 是同一张表（RAIN_LEVELS），不多写一份 ——
+ * 雨强口径在这份文件里只有一个出处。
+ *
+ * 要文案找 rainLevelOf；按档位分派动作（几根雨丝、几朵云）用它。
+ */
+export function rainLevelKeyOf(intensity: number): RainLevelKey | null {
   if (!Number.isFinite(intensity) || intensity <= 0) return null;
 
-  let hit: (typeof RAIN_LEVELS)[number] | undefined;
+  let hit: RainLevelKey | undefined;
   for (const level of RAIN_LEVELS) {
-    if (intensity >= level.from) hit = level;
+    if (intensity >= level.from) hit = level.key;
   }
-  if (!hit) return null;
 
-  return { label: hit.label, tone: hit.tone };
+  return hit ?? null;
 }
 
 /**

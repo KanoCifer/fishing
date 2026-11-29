@@ -115,6 +115,22 @@ export function weatherIconUri(icon: string | undefined | null): string {
 }
 
 /**
+ * 是不是雷阵雨。
+ *
+ * 判据是**图标名**而不是另建一张码表：雷阵雨在和风的码表里是 313~318 一段，
+ * 那几码归一之后只有 thunderstorms 与 thunderstorms-hail 两枚图形 ——
+ * 图标名已经是「这一段码归一之后的样子」，再写一张码表就是第二份真源。
+ *
+ * 闪电跟着它走：普通阵雨与雷阵雨在图标上分得开，在天上却是一段天 ——
+ * 雷该在哪一段天里闪，是天的事。
+ */
+export function isThunderIcon(icon: string | undefined | null): boolean {
+  const slug = weatherIconSlug(icon);
+
+  return slug === 'thunderstorms' || slug === 'thunderstorms-hail';
+}
+
+/**
  * 和风 `icon` 字段 → 天气外观组。
  *
  * 认不出的码落「通用」组。通用样式不带天气色，但**读数照常显示** ——
