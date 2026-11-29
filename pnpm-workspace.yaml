@@ -2,5 +2,7 @@ allowBuilds:
   core-js: true
   core-js-pure: true
   esbuild: true
+# key 必须是精确版本，且与 package.json 里锁定的版本一致 ——
+# 版本一旦漂移，pnpm 会报 ERR_PNPM_UNUSED_PATCH（见 docs/mp-weixin-package.md）
 patchedDependencies:
   marked@18.1.1: patches/marked@18.1.1.patch

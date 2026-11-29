@@ -35,6 +35,9 @@
 
 - 安卓整包白屏：`common/vendor.js` 解析失败；开发者工具看不出来 —— babel 覆盖 `??`、`?.`，**不覆盖正则 Unicode 属性转义（8 条）与命名捕获组（2 条）**。
 - 修法 `pnpm patch marked@18.1.1`：8 条属性转义换显式字符范围，2 条命名捕获组换按反引号个数枚举；**替换必须保持组数一致**（`((?:…))`），组数一变 `\1` `\2` 整体错位。
+- **版本必须精确锁**（`"marked": "18.1.1"`，不带 `^`）：`pnpm-workspace.yaml` 的 patch key 是 `marked@18.1.1`，pnpm 只认这个精确版本。写 `^18.1.1` 的话，只要发生重新解析（`pnpm update`、升级 pnpm、lockfile 失效重算），marked 就会跳到 18.2+ ，patch 匹配不上 —— 安装直接失败：`ERR_PNPM_UNUSED_PATCH  The following patches were not used: marked@18.1.1`。
+- 升级 marked 的顺序：先 `pnpm patch marked@<新版本>` 重打 patch（确认 8 条属性转义、2 条命名捕获组都换过），更新 `pnpm-workspace.yaml` 的 key 与 `patches/` 下的文件，再改 `package.json` 里的精确版本 —— 反过来做必然撞上 `ERR_PNPM_UNUSED_PATCH`。
+- 18.3.0 仍未去掉 `\p{…}` 与命名捕获组，升级并不会自动解决真机兼容问题。
 
 ### 图标少一档：src 收到 null，页面少一枚图标
 
