@@ -59,7 +59,7 @@
 
   box-sizing: border-box;
   height: 112rpx;
-  padding: 0 8rpx;
+  padding: 6rpx 8rpx;
 
   display: flex;
   /* 卡片顶边与胶囊顶边齐平，选中那一格因此比旁边高出一截 */
@@ -72,7 +72,9 @@
   backdrop-filter: blur(20px) saturate(1.8);
   -webkit-backdrop-filter: blur(20px) saturate(1.8);
   /* 浮在内容上的那层：外投影是它离开纸面的一点点证据，顶边那根发丝线是玻璃的高光 */
-  box-shadow: 0 10rpx 30rpx var(--tb-shadow-light), inset 0 1rpx 0 var(--tb-edge-light);
+  box-shadow:
+    0 10rpx 30rpx var(--tb-shadow-light),
+    inset 0 1rpx 0 var(--tb-edge-light);
 }
 
 /* 一行五格 */
@@ -127,7 +129,9 @@
 
 .tabbar__cell--on {
   background-color: var(--tb-card-light);
-  box-shadow: 0 6rpx 18rpx var(--tb-card-shadow-light), inset 0 1rpx 0 var(--tb-card-edge-light);
+  box-shadow:
+    0 6rpx 18rpx var(--tb-card-shadow-light),
+    inset 0 1rpx 0 var(--tb-card-edge-light);
 
   /* = $fish-ease-out。选中态换到哪一格，哪一格的卡片就落位一次 */
   animation: tabbar-card-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -185,12 +189,16 @@
 @media (prefers-color-scheme: dark) {
   .tabbar__pill {
     background-color: var(--tb-bg-deep);
-    box-shadow: 0 10rpx 30rpx var(--tb-shadow-deep), inset 0 1rpx 0 var(--tb-edge-deep);
+    box-shadow:
+      0 10rpx 30rpx var(--tb-shadow-deep),
+      inset 0 1rpx 0 var(--tb-edge-deep);
   }
 
   .tabbar__cell--on {
     background-color: var(--tb-card-deep);
-    box-shadow: 0 6rpx 18rpx var(--tb-card-shadow-deep), inset 0 1rpx 0 var(--tb-card-edge-deep);
+    box-shadow:
+      0 6rpx 18rpx var(--tb-card-shadow-deep),
+      inset 0 1rpx 0 var(--tb-card-edge-deep);
   }
 
   .tabbar__label {

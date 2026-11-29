@@ -4,19 +4,8 @@ import { onShow, onHide, onReady, onLaunch } from '@dcloudio/uni-app';
 import { setupAppUpdate } from '@/utils/update';
 import { initTheme } from '@/utils/theme';
 
-/*
- * 版本更新检测。
- *
- * 挂在 onLaunch：微信只在冷启动时向后台问一次版本，
- * 晚挂就问不到那一次了（详见 src/utils/update.ts 的注释）。
- */
 onLaunch(() => {
   setupAppUpdate();
-
-  /*
-   * 主题真值。放在 onLaunch 里，是为了让第一帧的 canvas 与图标
-   * 就已经拿到正确的色板 —— 晚一拍就等于首屏闪一次浅色。
-   */
   initTheme();
 });
 
@@ -31,10 +20,6 @@ onShow(() => {});
 onHide(() => {});
 </script>
 <style lang="scss">
-/*
- * 夜间模式的两套令牌值。由 App.vue 引入，全局只有这一份 ——
- * 放进 uni.scss 会被复制到每个组件的 wxss 里。
- */
 @import '@/styles/theme.scss';
 
 page {
@@ -48,20 +33,6 @@ page {
   @include fish-type(body);
 }
 
-/*
- * 入场关键帧 —— 全局一份，被 fish-enter mixin 引用。
- *
- * 放 App.vue 而不是令牌层：令牌层每个组件各加载一份，
- * 写在那里的 @keyframes 会跟着复制十几遍同一个动画定义。
- * 变量和 mixin 放那边（要靠它拿值），@keyframes 放这边（只要一份）。
- *
- * 帧里的值来自令牌层的 fish-enter-frames：改幅度只改那一处。
- *
- * ⚠️ 关键帧也跟着 $fish-motion 一起关：数据页是**用行内 animation-name**
- * 摘掉/挂回入场动画的（见 src/pages/data/index.vue 的 enterStyle）。
- * 降级时如果关键帧还在，那条行内样式照样能引用到它，动画照播 ——
- * 降级开关就只剩下一半了。关键帧没了，行内样式引用不到动画，自动失效。
- */
 @if $fish-motion {
   @keyframes fish-enter {
     @include fish-enter-frames;
