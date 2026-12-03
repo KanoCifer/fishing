@@ -277,6 +277,11 @@ function openBreakdown() {
 
 <style lang="scss" scoped>
 .data {
+  /*
+   * 定位上下文：整页天色（WeatherBackdrop）是 absolute 撑满这整块的，
+   * 没有 relative 就找不到包含块，会贴到视口上去（等于又变回 fixed 的行为）。
+   */
+  position: relative;
   background-color: $fish-grouped;
 }
 

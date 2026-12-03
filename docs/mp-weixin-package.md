@@ -19,8 +19,9 @@
 ## 静态资源
 
 - 占位插画与应用 logo 各只露一面 → 出 `scripts/assets/cdn/` 上传 `VITE_CDN_BASE_URL`；⚠️ `cdn.kanocifer.chat` 必须配 **downloadFile 合法域名**，否则 `<image>` 与海报 `canvas.createImage()` 拿不到图。
-- 天气页背景是**渐变**（`HERO_BACKDROP_GRADIENTS`），不是图：十一档天色各一段，纯 CSS，没有网络请求，也不占代码包。原来那十一张竖版满幅天空照片（CDN 上的与 `scripts/assets/weather/` 里的源图）连同 `scripts/optimize-assets.py` 里那批 job 一并撤下了。
+- 天气页背景是**渐变**（`HERO_BACKDROPS`），不是图：十一档天色各一段，纯 CSS，没有网络请求，也不占代码包。原来那十一张竖版满幅天空照片（CDN 上的与 `scripts/assets/weather/` 里的源图）连同 `scripts/optimize-assets.py` 里那批 job 一并撤下了。现在的天色取自十张 720×3600 的天气渐变长图，**逐像素取色后转成 CSS 渐变** —— 原图不进代码包。
 - 背景是**一段天色**：没有地平线、没有山、没有水 —— 天气页说的是「此刻这片天」，不是「某个地方的那张风景照」。
+- 背景铺的是**整页**：`WeatherBackdrop` 是 absolute 撑满页面内容高度（包含块是 `pages/data` 的 `.data`，它得是 relative），跟着内容一起滚；不钉在视口上。压深带用像素（240px/520px），不用百分比。
 - 十一档共用一套骨架（178deg、六个色标、色标位置相同），深色在上、亮色在下 —— 换档换的是颜色，不是结构。
 
 ## 真机兼容

@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 
-import { HERO_BACKDROP_GRADIENTS, type HeroBackdrop } from '@/constants/weatherHero';
+import { heroBackdropBackground, type HeroBackdrop } from '@/constants/weatherHero';
 import { useConditionsStore } from '@/stores/conditions';
 import { toFiniteNumber } from '@/utils/number';
 import { isDarkTheme } from '@/utils/theme';
@@ -32,8 +32,8 @@ export function useWeatherBackdrop() {
   const live = computed(() => conditionsStore.liveWeather);
 
   return {
-    /** 背景：那一档的天色渐变。整页底色就是它 */
-    gradient: computed(() => HERO_BACKDROP_GRADIENTS[backdrop.value]),
+    /** 背景：那一档的天色 —— 顶部压深 + 渐变，两层合成一层画。整页底色就是它 */
+    backgroundImage: computed(() => heroBackdropBackground(backdrop.value)),
 
     /**
      * 这一片天上正在发生什么：太阳、月亮、云、星、雨、雪、尘。
